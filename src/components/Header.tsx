@@ -7,7 +7,6 @@ export const Header = () => {
     const dispatch = useAppDispatch();
     const searchSlice = useAppSelector((state) => state.queries.search);
     const {data} = useSearchResultsQuery({search: searchSlice}, {skip: searchSlice.length < 3});
-    console.log(searchSlice)
     return(
         <header>
             <nav>

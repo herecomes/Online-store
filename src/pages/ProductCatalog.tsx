@@ -11,6 +11,7 @@ const ProductCatalog = () => {
   const orderSlice = useAppSelector((state) => state.queries.order);
   const searchSlice = useAppSelector((state) => state.queries.search);
   const pageSlice = useAppSelector((state) => state.queries.page);
+  const cartSlice = useAppSelector((state) => state.cartSlice.products);
 
   const dispatch = useAppDispatch();
 
@@ -55,23 +56,44 @@ const ProductCatalog = () => {
         </nav>
       </div>
       <div className="grid grid-cols-4 md:grid-cols-3 gap-6">
-        {data?.products.map((product) => (
-          <div key={product.id} className="border p-4 rounded-lg shadow-sm">
-            <img
-              src={product.thumbnail}
-              alt={product.title}
-              className="w-full h-48 object-cover mb-4 rounded"
-            />
-            <h2 className="font-semibold text-lg">{product.title}</h2>
-            <p className="text-green-600 font-bold">${product.price}</p>
-            <button key={'add-to-cart_'+product.id} onClick={() => {
-              dispatch(addCart({
-                  id: product.id,
-                  qty: 1
-                }))
-              }}>Add to cart</button>
-          </div>
-        ))}
+        {data?.products.map((product) => {
+          const isInCart = cartSlice.some(
+            (cartItem) => cartItem.id === product.id
+          );
+          return(
+            <div key={product.id} className="border p-4 rounded-lg shadow-sm">
+              <img
+                src={product.thumbnail}
+                alt={product.title}
+                className="w-full h-48 object-cover mb-4 rounded"
+              />
+              <h2 className="font-semibold text-lg">{product.title}</h2>
+              <p className="text-green-600 font-bold">${product.price}</p>
+              {isInCart ? (
+                <div className="buttons">
+                  <button key={'add-to-cart_'+product.id} onClick={() => {
+                    dispatch(addCart({
+                        id: product.id,
+                        qty: 1
+                      }))
+                    }}>Add to cart</button>
+                  <button key={'remove-to-cart_'+product.id} onClick={() => {
+                    dispatch(removeCart({
+                        id: product.id
+                      }))
+                    }}>Remove from cart</button>
+                </div>
+              ) : (
+                <button key={'add-to-cart_'+product.id} onClick={() => {
+                  dispatch(addCart({
+                      id: product.id,
+                      qty: 1
+                    }))
+                  }}>Add to cart</button>
+              )}
+            </div>
+          )
+        })}
       </div>
     </div>
   );

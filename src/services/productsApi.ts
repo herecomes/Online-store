@@ -37,8 +37,11 @@ export const productsApi = createApi({
     }),
     searchResults: builder.query<ProductsResponse, {search: Responses["search"]}>({
       query: (params) => `products/search?q=${params.search}&limit=5&skip=0`,
+    }),
+    getAllProducts: builder.query<ProductsResponse, void>({
+      query: (_) => 'products?limit=0'
     })
   }),
 });
 
-export const { useGetProductsQuery, useSearchResultsQuery } = productsApi;
+export const { useGetProductsQuery, useSearchResultsQuery, useGetAllProductsQuery } = productsApi;
