@@ -22,10 +22,13 @@ const ShoppingCart = () => {
             <div className="grid grid-cols-2">
                 <div className="w-2/3">
                     {
-                        cartSlice.map(pr => {
+                        cartProd.map(pr => {
                             return (
                                 <div className="w-full">
-                                    
+                                    <img src={pr.info?.thumbnail} alt="" />
+                                    <h2>Name: {pr.info?.title}</h2>
+                                    <p>Price: {pr.info?.price}</p>
+                                    <p>QTY: {pr.qty}</p>
                                 </div>
                             )
                         })
