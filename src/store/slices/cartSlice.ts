@@ -1,8 +1,10 @@
 import { createSlice } from "@reduxjs/toolkit";
 
-interface CartItem {
+export interface CartItem {
     id: number,
-    qty: number
+    qty: number,
+    stock: number,
+    error: string
 };
 
 interface Cart {
@@ -50,9 +52,24 @@ const cartSlice = createSlice({
                 console.log(state.products)
             }
             localStorage.setItem("Products", JSON.stringify(state));
+        },
+        changeQty: (state, action) => {
+            const existedProduct = state.products.find((p:CartItem) => p.id === action.payload.info);
+            if (existedProduct && (existedProduct.stock >= action.payload.qty) && action.payload.qty !== 0) {
+                existedProduct.error = "";
+                existedProduct.qty = action.payload.qty;
+            } else if(existedProduct && (existedProduct.stock < action.payload.qty) && action.payload.qty !== 0) {
+                existedProduct.error = "You ordered too many!"
+            } else if(action.payload.qty === 0) {
+                console.log(0)
+                const filteredProd = state.products.filter((pr:CartItem) => pr.id !== action.payload.info);
+                state.products = filteredProd;
+            }
+
+            localStorage.setItem("Products", JSON.stringify(state));
         }
     }
 })
 
-export const {addCart, removeCart} = cartSlice.actions;
+export const {addCart, removeCart, changeQty} = cartSlice.actions;
 export default cartSlice.reducer;

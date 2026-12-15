@@ -6,6 +6,7 @@ export interface Product {
   price: number;
   thumbnail: string;
   category: string;
+  stock: number;
 }
 export interface Responses {
   skip: number;

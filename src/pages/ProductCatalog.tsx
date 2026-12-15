@@ -1,7 +1,7 @@
 import { useGetProductsQuery } from '../services/productsApi';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { changeLimit, changeOrder, changeSortBy, changePage } from '../store/slices/queries';
-import { addCart, removeCart } from '../store/slices/cartSlice';
+import { addCart, changeQty, removeCart } from '../store/slices/cartSlice';
 
 const ProductCatalog = () => {
   
@@ -28,6 +28,13 @@ const ProductCatalog = () => {
 
   const overalProducts = data?.total ? data?.total : 0;
   const totalPages = Math.ceil(overalProducts / limitSlice);
+  
+  let qtyHolder = {qty: 0, id: 0};
+
+  const qtyChanger = (qty: number, id: number) => {
+    console.log({qty,id})
+    return qtyHolder = {qty,id};
+  }
 
   return (
     <div className="p-6">
@@ -60,6 +67,7 @@ const ProductCatalog = () => {
           const isInCart = cartSlice.some(
             (cartItem) => cartItem.id === product.id
           );
+          const cartId = cartSlice.find((cartItem) => cartItem.id === product.id);
           return(
             <div key={product.id} className="border p-4 rounded-lg shadow-sm">
               <img
@@ -69,14 +77,9 @@ const ProductCatalog = () => {
               />
               <h2 className="font-semibold text-lg">{product.title}</h2>
               <p className="text-green-600 font-bold">${product.price}</p>
-              {isInCart ? (
-                <div className="buttons">
-                  <button key={'add-to-cart_'+product.id} onClick={() => {
-                    dispatch(addCart({
-                        id: product.id,
-                        qty: 1
-                      }))
-                    }}>Add to cart</button>
+              {product.id === cartId?.id ? (
+                <div className="product-actions">
+                  <input type="text" value={cartId.qty} key={'qty_in_cart_'+product.id} onChange={(e) => {dispatch(changeQty({info: product.id, qty: Number(e.currentTarget.value)}))}} />
                   <button key={'remove-to-cart_'+product.id} onClick={() => {
                     dispatch(removeCart({
                         id: product.id
@@ -84,12 +87,16 @@ const ProductCatalog = () => {
                     }}>Remove from cart</button>
                 </div>
               ) : (
-                <button key={'add-to-cart_'+product.id} onClick={() => {
-                  dispatch(addCart({
-                      id: product.id,
-                      qty: 1
-                    }))
-                  }}>Add to cart</button>
+                <div className="product-actions">
+                  <input type="text" placeholder='qty' key={'qty_'+product.id} onChange={(e) => {qtyChanger(Number(e.currentTarget.value),product.id)}} />
+                  <button key={'add-to-cart_'+product.id} onClick={() => {
+                    dispatch(addCart({
+                        id: product.id,
+                        qty: qtyHolder.qty === 0 ? 1 : qtyHolder.qty,
+                        stock: product.stock
+                      }))
+                    }}>Add to cart</button>
+                </div>
               )}
             </div>
           )
