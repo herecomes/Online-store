@@ -64,12 +64,10 @@ const ProductCatalog = () => {
       </div>
       <div className="grid grid-cols-4 md:grid-cols-3 gap-6">
         {data?.products.map((product) => {
-          const isInCart = cartSlice.some(
-            (cartItem) => cartItem.id === product.id
-          );
           const cartId = cartSlice.find((cartItem) => cartItem.id === product.id);
           return(
             <div key={product.id} className="border p-4 rounded-lg shadow-sm">
+              <span>stock: {product.stock}</span>
               <img
                 src={product.thumbnail}
                 alt={product.title}
@@ -79,7 +77,7 @@ const ProductCatalog = () => {
               <p className="text-green-600 font-bold">${product.price}</p>
               {product.id === cartId?.id ? (
                 <div className="product-actions">
-                  <input type="text" value={cartId.qty} key={'qty_in_cart_'+product.id} onChange={(e) => {dispatch(changeQty({info: product.id, qty: Number(e.currentTarget.value)}))}} />
+                  <input type="text" value={cartId.qty} key={'qty_in_cart_'+product.id} onChange={(e) => {dispatch(changeQty({info: product.id, qty: Number(e.currentTarget.value) > product.stock ? product.stock : Number(e.currentTarget.value)}))}} />
                   <button key={'remove-to-cart_'+product.id} onClick={() => {
                     dispatch(removeCart({
                         id: product.id
@@ -92,7 +90,7 @@ const ProductCatalog = () => {
                   <button key={'add-to-cart_'+product.id} onClick={() => {
                     dispatch(addCart({
                         id: product.id,
-                        qty: qtyHolder.qty === 0 ? 1 : qtyHolder.qty,
+                        qty: qtyHolder.qty === 0 ? 1 : qtyHolder.qty > product.stock ? product.stock : qtyHolder.qty,
                         stock: product.stock
                       }))
                     }}>Add to cart</button>
